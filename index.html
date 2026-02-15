@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 Student Descriptions</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb; /* Royal Blue */
+            --primary-dark: #1e40af;
+            --secondary-color: #64748b; /* Slate */
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: --bg-color;
+            color: var(--text-main);
+            line-height: 1.6;
+            background-color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 3rem 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 3rem 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Card Styles */
+        .section-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-decoration: none;
+            color: var(--text-main);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-color);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+        }
+
+        .section-card:hover::before {
+            opacity: 1;
+        }
+
+        .icon-circle {
+            width: 60px;
+            height: 60px;
+            background-color: #eff6ff;
+            color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            transition: var(--transition);
+        }
+
+        .section-card:hover .icon-circle {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .section-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .view-btn {
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .view-btn span {
+            transition: transform 0.2s;
+        }
+
+        .section-card:hover .view-btn span {
+            transform: translateX(3px);
+        }
+
+        /* Footer */
+        footer {
+            background-color: white;
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            border-top: 1px solid #e2e8f0;
+            margin-top: auto;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .section-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1>Grade 7 Student Descriptions</h1>
+            <p class="subtitle">Select a section below to view student profiles and class details.</p>
+            <p class="subtitle">Please also do note that i based this on class lists and not on the actual students so there may be unenrolled students.</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="section-grid">
+            <!-- Adelaide -->
+            <a href="adelaide.html" class="section-card">
+                <div class="icon-circle">Ad</div>
+                <h2 class="section-name">Adelaide</h2>
+                <div class="view-btn">View Class <span>&rarr;</span></div>
+            </a>
+
+            <!-- Adeloga -->
+            <a href="adeloga.html" class="section-card">
+                <div class="icon-circle">Ag</div>
+                <h2 class="section-name">Adeloga</h2>
+                <div class="view-btn">View Class <span>&rarr;</span></div>
+            </a>
+
+            <!-- Anscar -->
+            <a href="anscar.html" class="section-card">
+                <div class="icon-circle">An</div>
+                <h2 class="section-name">Anscar</h2>
+                <div class="view-btn">View Class <span>&rarr;</span></div>
+            </a>
+
+            <!-- Aurea Paris -->
+            <a href="aurea-paris.html" class="section-card">
+                <div class="icon-circle">Ap</div>
+                <h2 class="section-name">Aurea Paris</h2>
+                <div class="view-btn">View Class <span>&rarr;</span></div>
+            </a>
+
+            <!-- Benedict -->
+            <a href="benedict.html" class="section-card">
+                <div class="icon-circle">Be</div>
+                <h2 class="section-name">Benedict</h2>
+                <div class="view-btn">View Class <span>&rarr;</span></div>
+            </a>
+
+            <!-- Columban -->
+            <a href="columban.html" class="section-card">
+                <div class="icon-circle">Co</div>
+                <h2 class="section-name">Columban</h2>
+                <div class="view-btn">View Class <span>&rarr;</span></div>
+            </a>
+
+            <!-- Hilda -->
+            <a href="hilda.html" class="section-card">
+                <div class="icon-circle">Hi</div>
+                <h2 class="section-name">Hilda</h2>
+                <div class="view-btn">View Class <span>&rarr;</span></div>
+            </a>
+
+            <!-- Maur -->
+            <a href="maur.html" class="section-card">
+                <div class="icon-circle">Ma</div>
+                <h2 class="section-name">Maur</h2>
+                <div class="view-btn">View Class <span>&rarr;</span></div>
+            </a>
+
+            <!-- Mechtild -->
+            <a href="mechtild.html" class="section-card">
+                <div class="icon-circle">Me</div>
+                <h2 class="section-name">Mechtild</h2>
+                <div class="view-btn">View Class <span>&rarr;</span></div>
+            </a>
+
+            <!-- Placid -->
+            <a href="placid.html" class="section-card">
+                <div class="icon-circle">Pl</div>
+                <h2 class="section-name">Placid</h2>
+                <div class="view-btn">View Class <span>&rarr;</span></div>
+            </a>
+
+            <!-- Theodore -->
+            <a href="theodore.html" class="section-card">
+                <div class="icon-circle">Th</div>
+                <h2 class="section-name">Theodore</h2>
+                <div class="view-btn">View Class <span>&rarr;</span></div>
+            </a>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025-2026 SY -  Made by Ross Saniel</p>
+    </footer>
+
+</body>
+</html>

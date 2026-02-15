@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 – St. Adelaide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary-color: #64748b;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --accent-girl: #db2777;
+            --accent-boy: #0ea5e9;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            background-color: white;
+            padding: 1rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: var(--transition);
+            background-color: #eff6ff;
+        }
+
+        .back-btn:hover { background-color: var(--primary-color); color: white; }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 3rem 1.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+
+        .adviser-badge {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        /* Main Content */
+        main { flex: 1; padding: 0 1.5rem 3rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+        .group-section { margin-bottom: 3rem; }
+        .group-title {
+            font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e2e8f0; color: var(--secondary-color);
+            display: flex; align-items: center; gap: 0.75rem;
+        }
+        .group-title.girls { color: var(--accent-girl); border-color: rgba(219, 39, 119, 0.3); }
+        .group-title.boys { color: var(--accent-boy); border-color: rgba(14, 165, 233, 0.3); }
+
+        .student-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem;
+        }
+
+        /* Student Card */
+        .student-card {
+            background: var(--card-bg); border-radius: var(--radius); padding: 1.25rem;
+            box-shadow: var(--shadow-sm); transition: var(--transition); border: 1px solid transparent;
+            display: flex; align-items: center; gap: 1rem; cursor: pointer;
+        }
+
+        .student-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .student-avatar {
+            width: 40px; height: 40px; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; flex-shrink: 0;
+        }
+        .girl-card .student-avatar { background-color: #fce7f3; color: var(--accent-girl); }
+        .boy-card .student-avatar { background-color: #e0f2fe; color: var(--accent-boy); }
+        .girl-card:hover { border-color: var(--accent-girl); }
+        .boy-card:hover { border-color: var(--accent-boy); }
+        .student-info { display: flex; flex-direction: column; }
+        .student-name { font-weight: 600; color: var(--text-main); font-size: 1rem; }
+        .student-role { font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 5px;}
+        .student-role::after { content: '✎'; font-size: 1rem; opacity: 0; transition: opacity 0.2s; }
+        .student-card:hover .student-role::after { opacity: 1; }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5); z-index: 1000;
+            display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-container {
+            background: white; width: 90%; max-width: 500px; border-radius: 16px;
+            padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            position: relative; max-height: 85vh; display: flex; flex-direction: column;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-title { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light); }
+        
+        .comments-list {
+            flex: 1; overflow-y: auto; margin-bottom: 1.5rem; padding-right: 0.5rem;
+            min-height: 100px;
+        }
+        .comment-item {
+            background: #f8fafc; padding: 1rem; border-radius: 8px; margin-bottom: 0.75rem; border-left: 3px solid var(--primary-color);
+        }
+        .comment-item.my-comment { border-left-color: var(--accent-girl); background: #fff1f2; }
+        .comment-text { font-size: 0.95rem; color: #334155; margin-bottom: 0.25rem; }
+        .comment-meta { font-size: 0.75rem; color: #94a3b8; }
+        
+        .input-area { border-top: 1px solid #e2e8f0; padding-top: 1rem; }
+        .desc-input {
+            width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px;
+            font-family: inherit; resize: vertical; margin-bottom: 0.75rem; min-height: 80px;
+        }
+        .save-btn {
+            background: var(--primary-color); color: white; border: none; padding: 0.75rem 1.5rem;
+            border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s;
+        }
+        .save-btn:hover { background: var(--primary-dark); }
+        .empty-state { text-align: center; color: var(--text-light); font-style: italic; padding: 1rem; }
+
+        footer { background-color: white; padding: 1.5rem; text-align: center; color: var(--text-light); font-size: 0.9rem; border-top: 1px solid #e2e8f0; margin-top: auto; }
+        @media (max-width: 640px) { h1 { font-size: 1.75rem; } .student-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-bar">
+        <a href="index.html" class="back-btn">← Back to Main Menu</a>
+    </nav>
+
+    <header>
+        <h1>St. Adelaide</h1>
+        <div class="adviser-badge">Adviser: Ms. Joe-Anna Aubrey G. Varona</div>
+    </header>
+
+    <main>
+        <!-- Girls Section -->
+        <section class="group-section">
+            <h2 class="group-title girls"><span>👩</span> Girls</h2>
+            <div class="student-grid">
+                <!-- Names extracted from Adelaide image 3227.jpg -->
+                <div class="student-card girl-card" onclick="openStudent('Alejandria, Francheska Mhae C.')"><div class="student-avatar">A</div><div class="student-info"><span class="student-name">Alejandria, Francheska Mhae C.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('Baskiñas, Anya Denise R.')"><div class="student-avatar">B</div><div class="student-info"><span class="student-name">Baskiñas, Anya Denise R.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('Bernal, Tiffany M.')"><div class="student-avatar">B</div><div class="student-info"><span class="student-name">Bernal, Tiffany M.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('Corpuz, Jamie Sophia C.')"><div class="student-avatar">C</div><div class="student-info"><span class="student-name">Corpuz, Jamie Sophia C.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('De Castro, Rihanna Audrey M.')"><div class="student-avatar">D</div><div class="student-info"><span class="student-name">De Castro, Rihanna Audrey M.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('Deocampo, Brianna Casey E.')"><div class="student-avatar">D</div><div class="student-info"><span class="student-name">Deocampo, Brianna Casey E.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('Diza, Tamarrah Georgeene D.')"><div class="student-avatar">D</div><div class="student-info"><span class="student-name">Diza, Tamarrah Georgeene D.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('Fallarme, Tiffany Bernice M.')"><div class="student-avatar">F</div><div class="student-info"><span class="student-name">Fallarme, Tiffany Bernice M.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('Ferreria, Sammi D.')"><div class="student-avatar">F</div><div class="student-info"><span class="student-name">Ferreria, Sammi D.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('Gammad, Paulene U.')"><div class="student-avatar">G</div><div class="student-info"><span class="student-name">Gammad, Paulene U.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('Imperial, Maria Nazarene G.')"><div class="student-avatar">I</div><div class="student-info"><span class="student-name">Imperial, Maria Nazarene G.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('Mok, Sofia Ysabel C.')"><div class="student-avatar">M</div><div class="student-info"><span class="student-name">Mok, Sofia Ysabel C.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('Simundac, Annika Renee')"><div class="student-avatar">S</div><div class="student-info"><span class="student-name">Simundac, Annika Renee</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card girl-card" onclick="openStudent('Villanueva, Maxine Aurea M.')"><div class="student-avatar">V</div><div class="student-info"><span class="student-name">Villanueva, Maxine Aurea M.</span><span class="student-role">Add Description</span></div></div>
+            </div>
+        </section>
+
+        <!-- Boys Section -->
+        <section class="group-section">
+            <h2 class="group-title boys"><span>👨</span> Boys</h2>
+            <div class="student-grid">
+                <!-- Names extracted from Adelaide image 3227.jpg -->
+                <div class="student-card boy-card" onclick="openStudent('Arbilo, Alexandre T.')"><div class="student-avatar">A</div><div class="student-info"><span class="student-name">Arbilo, Alexandre T.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Basco, Marcus Luis A.')"><div class="student-avatar">B</div><div class="student-info"><span class="student-name">Basco, Marcus Luis A.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Buencamino, Ron Iñigo L.')"><div class="student-avatar">B</div><div class="student-info"><span class="student-name">Buencamino, Ron Iñigo L.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Fuentes, Regalado III A.')"><div class="student-avatar">F</div><div class="student-info"><span class="student-name">Fuentes, Regalado III A.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Gutierrez, Liam Mateo R.')"><div class="student-avatar">G</div><div class="student-info"><span class="student-name">Gutierrez, Liam Mateo R.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Lazaro, Marcus Jayco Z.')"><div class="student-avatar">L</div><div class="student-info"><span class="student-name">Lazaro, Marcus Jayco Z.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Moreno, Jaime Alfonso N.')"><div class="student-avatar">M</div><div class="student-info"><span class="student-name">Moreno, Jaime Alfonso N.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Odsinada, Keandrei Yuan S.')"><div class="student-avatar">O</div><div class="student-info"><span class="student-name">Odsinada, Keandrei Yuan S.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Perez, Paul Alexander H.')"><div class="student-avatar">P</div><div class="student-info"><span class="student-name">Perez, Paul Alexander H.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Prado, Miguel Enrique A.')"><div class="student-avatar">P</div><div class="student-info"><span class="student-name">Prado, Miguel Enrique A.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Ramos, Caspian Joaquin S.')"><div class="student-avatar">R</div><div class="student-info"><span class="student-name">Ramos, Caspian Joaquin S.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Sablan, Alfonso Miguel D.')"><div class="student-avatar">S</div><div class="student-info"><span class="student-name">Sablan, Alfonso Miguel D.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Saldua, Trevor James D.')"><div class="student-avatar">S</div><div class="student-info"><span class="student-name">Saldua, Trevor James D.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Tiongco, Gavin Michael M.')"><div class="student-avatar">T</div><div class="student-info"><span class="student-name">Tiongco, Gavin Michael M.</span><span class="student-role">Add Description</span></div></div>
+                <div class="student-card boy-card" onclick="openStudent('Villanueva, Alexander Miguel M.')"><div class="student-avatar">V</div><div class="student-info"><span class="student-name">Villanueva, Alexander Miguel M.</span><span class="student-role">Add Description</span></div></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for Descriptions -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-student-name">Student Name</h3>
+                <button class="close-modal" onclick="closeModal()">×</button>
+            </div>
+            <div class="comments-list" id="comments-list">
+                <div class="empty-state">Loading descriptions...</div>
+            </div>
+            <div class="input-area">
+                <textarea class="desc-input" id="desc-input" placeholder="Write a description... (One per device)"></textarea>
+                <button class="save-btn" onclick="saveDescription()">Save Description</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025-2026 SY -  Made by Ross Saniel</p>
+    </footer>
+<script>window.className = "adelaide";</script>
+<script type="module" src="script.js?v=100">
+// 1. Setup Configuration
+const firebaseConfig = {
+    apiKey: "AIzaSyBIWM_Md6Sk9CuzHlvCLoZQmykk-Y2k5Do",
+    authDomain: "grade-7-directory.firebaseapp.com",
+    projectId: "grade-7-directory",
+    storageBucket: "grade-7-directory.firebasestorage.app",
+    messagingSenderId: "550482986006",
+    appId: "1:550482986006:web:168cf7bf9b719c05b76137",
+    measurementId: "G-36DS7QY2HK"
+};
+
+const appId = "grade-7-directory"; 
+const sectionName = "adelaide"; // Change this for each file (e.g., "adeloga")
+
+// 2. Initialize Firebase (Compat)
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+// 3. App State
+let currentStudent = null;
+let unsubscribe = null;
+let deviceId = localStorage.getItem('grade7_device_id') || ('dev_' + Math.random().toString(36).substr(2, 9));
+localStorage.setItem('grade7_device_id', deviceId);
+
+// 4. Authentication
+auth.signInAnonymously().catch(err => console.error("Auth error:", err));
+
+// 5. Functions
+function openStudent(name) {
+    currentStudent = name;
+    document.getElementById('modal-student-name').innerText = name;
+    document.getElementById('modal').classList.add('active');
+    loadDescriptions(name);
+}
+
+function loadDescriptions(studentName) {
+    const listEl = document.getElementById('comments-list');
+    listEl.innerHTML = '<div class="empty-state">Loading...</div>';
+
+    // Unique ID combining section and student name
+    const docId = `${sectionName}_${studentName.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+    const docRef = db.collection('artifacts').doc(appId).collection('public').doc('data').collection('student_descriptions').doc(docId);
+
+    unsubscribe = docRef.onSnapshot((doc) => {
+        const data = doc.data();
+        if (!data || !data.entries) {
+            listEl.innerHTML = '<div class="empty-state">No descriptions yet.</div>';
+            return;
+        }
+        
+        listEl.innerHTML = data.entries.map(entry => `
+            <div class="comment-item ${entry.deviceId === deviceId ? 'my-comment' : ''}">
+                <div class="comment-text">${escapeHtml(entry.text)}</div>
+                <div class="comment-meta">${entry.deviceId === deviceId ? '(You)' : 'Anonymous Student'}</div>
+            </div>
+        `).join('');
+    });
+}
+
+async function saveDescription() {
+    const text = document.getElementById('desc-input').value.trim();
+    if (!text || !currentStudent) return;
+
+    const docId = `${sectionName}_${currentStudent.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+    const docRef = db.collection('artifacts').doc(appId).collection('public').doc('data').collection('student_descriptions').doc(docId);
+
+    try {
+        const doc = await docRef.get();
+        let entries = doc.exists ? doc.data().entries : [];
+        entries = entries.filter(e => e.deviceId !== deviceId); // Limit 1 per device
+        entries.push({ text, deviceId, timestamp: Date.now() });
+
+        await docRef.set({ entries }, { merge: true });
+        document.getElementById('desc-input').value = '';
+    } catch (e) {
+        alert("Save failed. Check your Firebase Rules!");
+    }
+}
+
+function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+    if (unsubscribe) unsubscribe();
+}
+
+function escapeHtml(t) { 
+    const d = document.createElement('div'); d.textContent = t; return d.innerHTML; 
+}
+    </script>
+</body>
+</html>
